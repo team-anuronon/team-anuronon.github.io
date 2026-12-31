@@ -14,10 +14,13 @@ const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCod
 const get=async n=>{const r=await fetch(n+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('load');return r.json()};
 const open=async o=>new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(o.iv)},key,un(o.d)));
 const send=d=>frame.contentWindow.postMessage({facevitals:d},'*');
-const poll=async()=>{try{const o=await get('data.json');if(o.iv!==seen){send(JSON.parse(await open(o)));seen=o.iv}}catch(e){}};
-const start=async bits=>{key=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt']);const [p,d]=await Promise.all([get('page.json'),get('data.json')]);const html=await open(p),data=JSON.parse(await open(d));
- frame=document.createElement('iframe');frame.title='FaceVitals live progress';frame.setAttribute('sandbox','allow-scripts');frame.srcdoc=html;addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data==='ready'){send(data);seen=d.iv}});document.body.append(frame);$('gate').hidden=true;
- setInterval(()=>{if(!document.hidden)poll()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})};
+const R='team-anuronon/team-anuronon.github.io',local=/^(localhost|127\.)/.test(location.hostname);
+// newest numbers: GitHub API (60 s old at most), else its file server (5 min), else the copy inside the site
+const live=async()=>{if(!local)for(const [u,h] of [[`https://api.github.com/repos/${R}/contents/data.json?ref=live`,{Accept:'application/vnd.github.raw+json'}],[`https://raw.githubusercontent.com/${R}/live/data.json`,{}]])try{const r=await fetch(u,{headers:h});if(r.ok)return await r.json()}catch(e){}return get('data.json')};
+let newest=0;const poll=async()=>{try{const o=await live();if(o.iv!==seen&&(o.t||0)>=newest){const d=JSON.parse(await open(o));send(d);seen=o.iv;newest=o.t||0}}catch(e){}};
+const start=async bits=>{key=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt']);const [p,d]=await Promise.all([get('page.json'),live()]);const html=await open(p),data=JSON.parse(await open(d));
+ frame=document.createElement('iframe');frame.title='FaceVitals live progress';frame.setAttribute('sandbox','allow-scripts');frame.srcdoc=html;addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data==='ready'){send(data);seen=d.iv;newest=d.t||0}});document.body.append(frame);$('gate').hidden=true;
+ setInterval(()=>{if(!document.hidden)poll()},65000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})};
 const K='facevitals-key',keep=b=>{try{sessionStorage.setItem(K,btoa(String.fromCharCode(...new Uint8Array(b))))}catch(e){}};
 $('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='Opening…';let bits;
  try{const s=await get('page.json');const k=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim()),'PBKDF2',false,['deriveBits']);bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(s.salt),iterations:s.n},k,256);await start(bits);keep(bits)}
