@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1c1040">
+<title>Team Anuronon - 28963</title><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:radial-gradient(120% 90% at 78% 100%,#6a1f5e 0,#3a1c6b 38%,#1c1040 75%) fixed;color:#fff;font:19px/1.5 "Latin Modern Roman",Georgia,serif}
+h1{text-wrap:balance}main{min-height:100%;display:grid;place-content:center;padding:24px;gap:26px;width:min(100%,440px);margin:auto}svg{width:92px;display:block}h1{font-size:clamp(26px,7.6vw,34px);line-height:1.15;font-weight:400;margin:0}
+label{display:block;margin-bottom:8px}input,button{font:inherit;width:100%;min-height:50px;border-radius:10px;padding:10px 16px;border:1.5px solid #cdbdf0}input{background:#fff;color:#1c1040}button{margin-top:14px;background:#ff6b81;border-color:#ff6b81;color:#1c1040;font-weight:700;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#m{min-height:1.5em;margin:10px 0 0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#1c1040}[hidden]{display:none!important}
+</style></head><body>
+<main id="gate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Anuronon"><title>Anuronon</title><path d="M17 112V55A43 45 0 0 1 103 55V112" fill="none" stroke="#ffffff" stroke-width="14"/><path d="M24.0 84.0 25.5 84.0 27.0 83.9 28.5 83.9 30.0 83.6 31.5 83.1 33.0 82.1 34.5 80.3 36.0 77.2 37.5 72.7 39.0 66.7 40.5 59.8 42.0 52.8 43.5 47.3 45.0 44.3 46.5 44.6 48.0 48.2 49.5 54.1 51.0 61.0 52.5 67.5 54.0 72.8 55.5 76.4 57.0 78.1 58.5 78.3 60.0 77.4 61.5 75.6 63.0 73.4 64.5 71.2 66.0 69.4 67.5 68.3 69.0 68.0 70.5 68.7 72.0 70.2 73.5 72.3 75.0 74.7 76.5 77.0 78.0 79.1 79.5 80.7 81.0 81.9 82.5 82.8 84.0 83.3 85.5 83.6 87.0 83.8 88.5 83.9 90.0 84.0 91.5 84.0 93.0 84.0 94.5 84.0 96.0 84.0" fill="none" stroke="#ff6b81" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="butt"/></svg><h1>Team Anuronon - 28963</h1><form id="f"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required autofocus><button id="b">Open live progress</button><p id="m" role="status"></p></form></main>
+<script>
+{
+const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));let key,frame,seen;
+const get=async n=>{const r=await fetch(n+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('load');return r.json()};
+const open=async o=>new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(o.iv)},key,un(o.d)));
+const send=d=>frame.contentWindow.postMessage({facevitals:d},'*');
+const poll=async()=>{try{const o=await get('data.json');if(o.iv!==seen){send(JSON.parse(await open(o)));seen=o.iv}}catch(e){}};
+const start=async bits=>{key=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt']);const [p,d]=await Promise.all([get('page.json'),get('data.json')]);const html=await open(p),data=JSON.parse(await open(d));
+ frame=document.createElement('iframe');frame.title='FaceVitals live progress';frame.setAttribute('sandbox','allow-scripts');frame.srcdoc=html;addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data==='ready'){send(data);seen=d.iv}});document.body.append(frame);$('gate').hidden=true;
+ setInterval(()=>{if(!document.hidden)poll()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})};
+const K='facevitals-key',keep=b=>{try{sessionStorage.setItem(K,btoa(String.fromCharCode(...new Uint8Array(b))))}catch(e){}};
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='Opening…';let bits;
+ try{const s=await get('page.json');const k=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim()),'PBKDF2',false,['deriveBits']);bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(s.salt),iterations:s.n},k,256);await start(bits);keep(bits)}
+ catch(x){$('m').textContent=x.message==='load'||x instanceof TypeError?'The page could not be loaded. Check your internet connection and try again.':'That password does not open the page. Check it and try again.'}$('b').disabled=false};
+let old;try{old=sessionStorage.getItem(K)}catch(e){}if(old)start(un(old)).catch(()=>{try{sessionStorage.removeItem(K)}catch(e){}});
+}
+</script></body></html>
